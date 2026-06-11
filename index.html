@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tier List — FIFA World Cup 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f172a;
+      --surface:  #1e293b;
+      --surface2: #334155;
+      --border:   #475569;
+      --text:     #f1f5f9;
+      --muted:    #94a3b8;
+      --accent:   #3b82f6;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+    }
+
+    /* ── Header ─────────────────────────────── */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.4rem);
+      font-weight: 900;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fbbf24, #f97316, #ef4444);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ── Tier List ───────────────────────────── */
+    #tierList {
+      max-width: 1140px;
+      margin: 0 auto 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .tier-row {
+      display: flex;
+      min-height: 90px;
+    }
+
+    .tier-label {
+      width: 76px;
+      min-width: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: rgba(0,0,0,0.55);
+      text-shadow: 0 1px 3px rgba(255,255,255,0.2);
+      user-select: none;
+      letter-spacing: -1px;
+    }
+
+    .tier-S { background: #ef4444; }
+    .tier-A { background: #f97316; }
+    .tier-B { background: #eab308; }
+    .tier-C { background: #22c55e; }
+    .tier-D { background: #3b82f6; }
+    .tier-F { background: #a855f7; }
+
+    .tier-content {
+      flex: 1;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 5px;
+      padding: 8px;
+      min-height: 90px;
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+      transition: background 0.15s, outline-color 0.15s;
+    }
+
+    .tier-content.drag-over {
+      background: #1e3a5f;
+      outline-color: var(--accent);
+    }
+
+    /* ── Team Card ───────────────────────────── */
+    .team-card {
+      width: 78px;
+      padding: 6px 4px 5px;
+      background: var(--surface2);
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: grab;
+      user-select: none;
+      border: 1px solid transparent;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+      position: relative;
+    }
+    .team-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      border-color: rgba(59,130,246,0.5);
+      z-index: 1;
+    }
+    .team-card.dragging {
+      opacity: 0.3;
+      cursor: grabbing;
+    }
+    .team-card img {
+      width: 58px;
+      height: 39px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: var(--surface);
+      display: block;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .team-name {
+      font-size: 0.6rem;
+      font-weight: 600;
+      text-align: center;
+      color: #cbd5e1;
+      line-height: 1.25;
+      max-width: 70px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    /* ── Pool ────────────────────────────────── */
+    .pool-section {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .pool-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .pool-toolbar h2 {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      padding: 8px 18px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: 0.3px;
+    }
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); opacity: 1; }
+    .btn-danger  { background: #ef4444; color: #fff; }
+    .btn-success { background: #22c55e; color: #052e16; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip.active, .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(59,130,246,0.12);
+    }
+
+    .team-pool {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-height: 115px;
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+      transition: background 0.15s, outline-color 0.15s;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+    }
+    .team-pool.drag-over {
+      background: #1e3a5f;
+      outline-color: var(--accent);
+    }
+
+    .pool-empty {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 24px 0;
+      font-style: italic;
+    }
+
+    /* ── Tooltip ─────────────────────────────── */
+    .team-card[data-conf]::after {
+      content: attr(data-conf);
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: var(--accent);
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+      z-index: 10;
+    }
+    .team-card:hover::after { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <h1>🏆 FIFA World Cup 2026 — Tier List</h1>
+  <p>Drag each team to the tier they deserve · 48 qualified nations</p>
+</header>
+
+<div id="tierList"></div>
+
+<section class="pool-section">
+  <div class="pool-toolbar">
+    <h2>Available teams</h2>
+    <div class="btn-group">
+      <button class="btn btn-danger"  onclick="resetAll()">↺ Reset all</button>
+      <button class="btn btn-success" onclick="saveImage()">📷 Save image</button>
+    </div>
+  </div>
+  <div class="filter-bar" id="filterBar"></div>
+  <div class="team-pool" id="teamPool"></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+
+const TIERS = ['S','A','B','C','D','F'];
+
+const TEAMS = [
+  // CONCACAF (6)
+  { id:'us',  name:'United States',  code:'us',     conf:'CONCACAF' },
+  { id:'ca',  name:'Canada',         code:'ca',     conf:'CONCACAF' },
+  { id:'mx',  name:'Mexico',         code:'mx',     conf:'CONCACAF' },
+  { id:'pa',  name:'Panama',         code:'pa',     conf:'CONCACAF' },
+  { id:'hn',  name:'Honduras',       code:'hn',     conf:'CONCACAF' },
+  { id:'cr',  name:'Costa Rica',     code:'cr',     conf:'CONCACAF' },
+
+  // CONMEBOL (6)
+  { id:'ar',  name:'Argentina',      code:'ar',     conf:'CONMEBOL' },
+  { id:'br',  name:'Brazil',         code:'br',     conf:'CONMEBOL' },
+  { id:'uy',  name:'Uruguay',        code:'uy',     conf:'CONMEBOL' },
+  { id:'co',  name:'Colombia',       code:'co',     conf:'CONMEBOL' },
+  { id:'ec',  name:'Ecuador',        code:'ec',     conf:'CONMEBOL' },
+  { id:'ve',  name:'Venezuela',      code:'ve',     conf:'CONMEBOL' },
+
+  // UEFA (16)
+  { id:'es',  name:'Spain',          code:'es',     conf:'UEFA' },
+  { id:'de',  name:'Germany',        code:'de',     conf:'UEFA' },
+  { id:'fr',  name:'France',         code:'fr',     conf:'UEFA' },
+  { id:'en',  name:'England',        code:'gb-eng', conf:'UEFA' },
+  { id:'pt',  name:'Portugal',       code:'pt',     conf:'UEFA' },
+  { id:'nl',  name:'Netherlands',    code:'nl',     conf:'UEFA' },
+  { id:'it',  name:'Italy',          code:'it',     conf:'UEFA' },
+  { id:'be',  name:'Belgium',        code:'be',     conf:'UEFA' },
+  { id:'hr',  name:'Croatia',        code:'hr',     conf:'UEFA' },
+  { id:'rs',  name:'Serbia',         code:'rs',     conf:'UEFA' },
+  { id:'tr',  name:'Turkey',         code:'tr',     conf:'UEFA' },
+  { id:'dk',  name:'Denmark',        code:'dk',     conf:'UEFA' },
+  { id:'at',  name:'Austria',        code:'at',     conf:'UEFA' },
+  { id:'ch',  name:'Switzerland',    code:'ch',     conf:'UEFA' },
+  { id:'sc',  name:'Scotland',       code:'gb-sct', conf:'UEFA' },
+  { id:'pl',  name:'Poland',         code:'pl',     conf:'UEFA' },
+
+  // CAF (9)
+  { id:'ma',  name:'Morocco',        code:'ma',     conf:'CAF' },
+  { id:'sn',  name:'Senegal',        code:'sn',     conf:'CAF' },
+  { id:'ng',  name:'Nigeria',        code:'ng',     conf:'CAF' },
+  { id:'cm',  name:'Cameroon',       code:'cm',     conf:'CAF' },
+  { id:'eg',  name:'Egypt',          code:'eg',     conf:'CAF' },
+  { id:'za',  name:'South Africa',   code:'za',     conf:'CAF' },
+  { id:'ci',  name:'Ivory Coast',    code:'ci',     conf:'CAF' },
+  { id:'ml',  name:'Mali',           code:'ml',     conf:'CAF' },
+  { id:'tn',  name:'Tunisia',        code:'tn',     conf:'CAF' },
+
+  // AFC (8)
+  { id:'jp',  name:'Japan',          code:'jp',     conf:'AFC' },
+  { id:'kr',  name:'South Korea',    code:'kr',     conf:'AFC' },
+  { id:'sa',  name:'Saudi Arabia',   code:'sa',     conf:'AFC' },
+  { id:'ir',  name:'Iran',           code:'ir',     conf:'AFC' },
+  { id:'au',  name:'Australia',      code:'au',     conf:'AFC' },
+  { id:'iq',  name:'Iraq',           code:'iq',     conf:'AFC' },
+  { id:'jo',  name:'Jordan',         code:'jo',     conf:'AFC' },
+  { id:'uz',  name:'Uzbekistan',     code:'uz',     conf:'AFC' },
+
+  // OFC (1)
+  { id:'nz',  name:'New Zealand',    code:'nz',     conf:'OFC'  },
+
+  // Intercontinental playoff (2)
+  { id:'id',  name:'Indonesia',      code:'id',     conf:'AFC'  },
+  { id:'ua',  name:'Ukraine',        code:'ua',     conf:'UEFA' },
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+
+const state = Object.fromEntries(TEAMS.map(t => [t.id, 'pool']));
+let dragging = null;
+let activeConf = 'All';
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const flagUrl = code => `https://flagcdn.com/w80/${code}.png`;
+
+function makeCard(team) {
+  const el = document.createElement('div');
+  el.className = 'team-card';
+  el.draggable = true;
+  el.dataset.id = team.id;
+  el.dataset.conf = team.conf;
+
+  const img = document.createElement('img');
+  img.src = flagUrl(team.code);
+  img.alt = team.name;
+  img.loading = 'lazy';
+  img.onerror = () => {
+    const base = team.code.split('-')[0];
+    if (!img.src.endsWith(`/${base}.png`)) img.src = flagUrl(base);
+  };
+
+  const span = document.createElement('span');
+  span.className = 'team-name';
+  span.textContent = team.name;
+
+  el.append(img, span);
+
+  el.addEventListener('dragstart', e => {
+    dragging = team.id;
+    requestAnimationFrame(() => el.classList.add('dragging'));
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  el.addEventListener('dragend', () => {
+    el.classList.remove('dragging');
+    dragging = null;
+  });
+
+  return el;
+}
+
+function makeDropZone(el, target) {
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drag-over'); });
+  el.addEventListener('dragleave', e => {
+    if (!el.contains(e.relatedTarget)) el.classList.remove('drag-over');
+  });
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    el.classList.remove('drag-over');
+    if (dragging) { state[dragging] = target; render(); }
+  });
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+
+function render() {
+  TIERS.forEach(t => {
+    const zone = document.getElementById(`tc-${t}`);
+    zone.innerHTML = '';
+    TEAMS.filter(tm => state[tm.id] === t).forEach(tm => zone.appendChild(makeCard(tm)));
+  });
+
+  const pool = document.getElementById('teamPool');
+  const visible = TEAMS.filter(tm =>
+    state[tm.id] === 'pool' && (activeConf === 'All' || tm.conf === activeConf)
+  );
+  pool.innerHTML = '';
+  if (visible.length === 0) {
+    const hint = document.createElement('div');
+    hint.className = 'pool-empty';
+    hint.textContent = activeConf === 'All'
+      ? 'All teams have been placed in the tier list!'
+      : `No ${activeConf} teams left to rank.`;
+    pool.appendChild(hint);
+  } else {
+    visible.forEach(tm => pool.appendChild(makeCard(tm)));
+  }
+}
+
+// ── Build UI ──────────────────────────────────────────────────────────────────
+
+function buildTierList() {
+  const list = document.getElementById('tierList');
+  TIERS.forEach(t => {
+    const row = document.createElement('div');
+    row.className = 'tier-row';
+
+    const label = document.createElement('div');
+    label.className = `tier-label tier-${t}`;
+    label.textContent = t;
+
+    const content = document.createElement('div');
+    content.className = 'tier-content';
+    content.id = `tc-${t}`;
+    makeDropZone(content, t);
+
+    row.append(label, content);
+    list.appendChild(row);
+  });
+}
+
+function buildFilterBar() {
+  const bar = document.getElementById('filterBar');
+  const confs = ['All', ...new Set(TEAMS.map(t => t.conf))];
+  confs.forEach(c => {
+    const chip = document.createElement('button');
+    chip.className = `chip${c === 'All' ? ' active' : ''}`;
+    chip.textContent = c;
+    chip.onclick = () => {
+      activeConf = c;
+      bar.querySelectorAll('.chip').forEach(ch => ch.classList.remove('active'));
+      chip.classList.add('active');
+      render();
+    };
+    bar.appendChild(chip);
+  });
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+
+function resetAll() {
+  if (!confirm('Reset the tier list? Your current ranking will be lost.')) return;
+  TEAMS.forEach(t => { state[t.id] = 'pool'; });
+  render();
+}
+
+async function saveImage() {
+  if (typeof html2canvas === 'undefined') {
+    alert('Capture library not available. Please use your system screenshot tool.');
+    return;
+  }
+  const target = document.getElementById('tierList');
+  try {
+    const canvas = await html2canvas(target, {
+      useCORS: true,
+      backgroundColor: '#0f172a',
+      scale: 2,
+      logging: false
+    });
+    const a = document.createElement('a');
+    a.download = 'tierlist-worldcup-2026.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  } catch {
+    alert('Could not export image. Try a manual screenshot instead.');
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+
+buildTierList();
+makeDropZone(document.getElementById('teamPool'), 'pool');
+buildFilterBar();
+render();
+</script>
+</body>
+</html>
